@@ -4,7 +4,13 @@ RSpec.describe Heimdall::AddressVerifier do
 
   describe "#call" do
     context "when given a post office box" do
-      ["PO Box 123", " P.O. BOX 9", "p o box 123", "Post Office Box 42", "POBOX55"].each do |line|
+      [
+        "PO Box 123",
+        " P.O. BOX 9",
+        "p o box 123",
+        "Post Office Box 42",
+        "POBOX55",
+      ].each do |line|
         it "rejects #{line} before requesting verification" do
           address = build(:fake_address, street1: line, verified: true)
           expect(address).not_to receive(:standardizer)
@@ -25,7 +31,9 @@ RSpec.describe Heimdall::AddressVerifier do
       end
 
       it "allows a street name containing Box" do
-        address = build(:fake_address, street1: "42 Boxwood Road", verified: false)
+        address = build(
+          :fake_address, street1: "42 Boxwood Road", verified: false
+        )
         stub_standardizer(address, "deliverable")
         described_class.new(address).call
 

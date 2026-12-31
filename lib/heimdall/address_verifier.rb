@@ -1,7 +1,7 @@
 module Heimdall
   class AddressVerifier
 
-    PO_BOX = /\A\s*(?:p\.?\s*o\.?\s*|post\s+office\s+)box(?:\b|(?=\d))/i.freeze
+    PO_BOX = /\A\s*(?:p\.?\s*o\.?\s*|post\s+office\s+)box(?:\b|(?=\d))/i
 
     ERROR_MAPPINGS = {
       deliverable_incorrect_unit: DeliverableIncorrectUnitError,
@@ -40,7 +40,10 @@ module Heimdall
       field = po_box_field
       if field
         address.verified = false
-        address.errors.add(field, "We cannot deliver to a PO box. Please enter a street address.")
+        address.errors.add(
+          field,
+          "We cannot deliver to a PO box. Please enter a street address."
+        )
       elsif has_error?
         fail error_class
       else
