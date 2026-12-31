@@ -1,6 +1,8 @@
 module Heimdall
   class AddressVerifier
 
+    PO_BOX = /\A\s*(?:p\.?\s*o\.?\s*|post\s+office\s+)box(?:\b|(?=\d))/i.freeze
+
     ERROR_MAPPINGS = {
       deliverable_incorrect_unit: DeliverableIncorrectUnitError,
       deliverable_missing_unit: DeliverableMissingUnitError,
@@ -8,7 +10,7 @@ module Heimdall
       undeliverable: UndeliverableAddressError,
     }.freeze
 
-    delegate :line1, :city, :state, :zip_code, to: :address
+    delegate :line1, :line2, :city, :state, :zip_code, to: :address
 
     def initialize(address)
       @address = address
@@ -29,8 +31,17 @@ module Heimdall
       address.standardizer
     end
 
+    def po_box_field
+      return :street1 if PO_BOX =~ line1
+      return :street2 if PO_BOX =~ line2
+    end
+
     def verify_address
-      if has_error?
+      field = po_box_field
+      if field
+        address.verified = false
+        address.errors.add(field, "We cannot deliver to a PO box. Please enter a street address.")
+      elsif has_error?
         fail error_class
       else
         address.verified = true
